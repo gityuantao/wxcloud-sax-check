@@ -42,9 +42,11 @@ function check(dir) {
   const from = sources(deps);
   const lockBad = locked.some((v) => !/^[01]\./.test(v));
   if (!from.length && !lockBad) return null;
-  const overridden = pinned((pkg.overrides || {}).sax);
-  if (pinned(deps.sax) || overridden) return null;
+  if (pinned(deps.sax)) return null;
   const why = from.length ? from.join('、') + ' 会带上不限版本的 sax' : 'package-lock.json 里锁的是 sax ' + locked.join('、');
+  if (!lockBad && pinned((pkg.overrides || {}).sax)) {
+    return { level: '要确认', text: why + '；只在 overrides 里锁了 sax，npm 8.3 以下会忽略它，建议在 dependencies 里也写上 "sax": "1.4.1"' };
+  }
   if (!lockBad && locked.length) {
     return { level: '要确认', text: why + '；锁文件现在锁着 sax ' + locked.join('、') + '，部署时要确认锁文件一起传上去了' };
   }
