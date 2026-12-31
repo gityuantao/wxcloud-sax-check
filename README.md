@@ -27,6 +27,8 @@ ReferenceError: WritableStream is not defined
 
 **或者升级到 `wx-server-sdk` 4.x**，它不带 `sax`。这是大版本升级，改完把功能完整走一遍。
 
+腾讯云开发 12 月 18 日的[官方公告](https://docs.cloudbase.net/changelog/announcement/sax-2-nodejs16-function-deploy-issue)写的是放进 `overrides`。本机实测 npm 8.1.2 和 8.2.0 会忽略 `overrides`，照样装到 2.x；8.3.0 起才生效。写在 `dependencies` 里，这几个版本都有效。如果同时写两处，版本要一样，否则 npm 会报 `EOVERRIDE`。
+
 然后重新部署（选“云端安装依赖”）。先部署一个不重要的函数，在控制台调用一次，正常了再部署其他的。
 
 ## 一次查完所有云函数
