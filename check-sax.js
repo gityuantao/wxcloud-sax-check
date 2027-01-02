@@ -28,7 +28,7 @@ function sources(deps) {
   const sdk = deps['wx-server-sdk'];
   const major = typeof sdk === 'string' && /^\s*[\^~=v]?\s*(\d+)/.exec(sdk);
   if (major && Number(major[1]) < 4) found.push('wx-server-sdk ' + sdk);
-  for (const name of ['xml2js', 'tenpay']) if (deps[name]) found.push(name);
+  for (const name of ['xml2js', 'tenpay', 'tcb-admin-node']) if (deps[name]) found.push(name);
   return found;
 }
 
@@ -39,13 +39,17 @@ function check(dir) {
   const lock = readJson(path.join(dir, 'package-lock.json'));
   const locked = lock ? Object.entries(lock.packages || {})
     .filter(([k]) => /(^|\/)node_modules\/sax$/.test(k)).map(([, v]) => String(v.version)) : [];
+  const over = (pkg.overrides || {}).sax;
+  if (typeof deps.sax === 'string' && typeof over === 'string' && over !== '$sax' && over !== deps.sax) {
+    return { level: '有风险', text: 'dependencies 里的 sax 是 "' + deps.sax + '"，overrides 里是 "' + over + '"，写法不一样，npm 8.3 以上会报 EOVERRIDE，装不上依赖。两处写成一样，或删掉 overrides 里的 sax' };
+  }
   const from = sources(deps);
   const lockBad = locked.some((v) => !/^[01]\./.test(v));
   if (!from.length && !lockBad) return null;
   if (pinned(deps.sax)) return null;
   const why = from.length ? from.join('、') + ' 会带上不限版本的 sax' : 'package-lock.json 里锁的是 sax ' + locked.join('、');
-  if (!lockBad && pinned((pkg.overrides || {}).sax)) {
-    return { level: '要确认', text: why + '；只在 overrides 里锁了 sax，npm 8.3 以下会忽略它，建议在 dependencies 里也写上 "sax": "1.4.1"' };
+  if (!lockBad && pinned(over)) {
+    return { level: '要确认', text: why + '；只在 overrides 里锁了 sax，npm 8.3 以下会忽略它，建议在 dependencies 里也写上 "sax": "' + over + '"（两处要一字不差）' };
   }
   if (!lockBad && locked.length) {
     return { level: '要确认', text: why + '；锁文件现在锁着 sax ' + locked.join('、') + '，部署时要确认锁文件一起传上去了' };
@@ -70,5 +74,5 @@ for (const dir of dirs) {
   console.log('[' + r.level + '] ' + (path.relative(root, dir) || '.') + '/package.json\n  ' + r.text);
 }
 console.log('\n查了 ' + dirs.length + ' 个 package.json，' + (risky ? risky + ' 个要处理。' : '没有发现要处理的。'));
-if (risky) console.log('先到云开发控制台看这些函数的运行环境：Node 16 及以下才会崩。改法见 README。');
+if (risky) console.log('sax 2.x 只在 Node 16 及以下会崩，先到云开发控制台看这些函数的运行环境。改法见 README。');
 process.exit(risky ? 1 : 0);

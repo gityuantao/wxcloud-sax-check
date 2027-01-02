@@ -10,7 +10,7 @@ ReferenceError: WritableStream is not defined
 
 `wx-server-sdk` 2.x / 3.x 会间接装上 `sax`，而且不限制版本（`xml2js` 只要求 `sax >=0.6.0`）。`sax` 2.x 要求 Node 22 以上。云端安装依赖时装到了 2.x，在 Node 16 上一加载就崩。
 
-直接依赖 `xml2js`、`tenpay` 的项目也一样。
+直接依赖 `xml2js`、`tenpay`、`tcb-admin-node` 的项目也一样。
 
 ## 改法（二选一）
 
